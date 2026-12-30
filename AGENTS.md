@@ -9,37 +9,22 @@ From any checkout or worktree, locate the primary checkout with
 repositories its parent is the primary checkout. Find `rules/collaboration.md`
 in that checkout or its parent; that directory is the workspace. Resolve
 workspace paths below against it, not against the current worktree.
-Before editing, read collaboration.md and every rule file it lists. When
-reading through a file tool, explicitly follow its `@...` imports.
+Before editing or accessing sensitive data, read `rules/collaboration.md`.
+Open each applicable rule before the action it governs.
 If the workspace rules are unavailable, stop before editing and explain why.
 
-## Карта проекта
+## Перед правками
 
-Эта папка — один из репозиториев, лежащих рядом в общей рабочей папке:
-
-| Папка | Что внутри | Видимость |
-|---|---|---|
-| `site/` | лендинг trexgo.ru — **эта папка** | **публичный** |
-| `rules/` | как мы работаем вдвоём: ветки, деплой, stage, документация | приватный |
-| `lk/` | бэкенд личного кабинета, PHP 8.1 + MySQL на Макхосте | приватный |
-| `knowledge/` | вики по ЭПД, конкуренты, черновики текстов, стратегия | приватный |
-
-Пути `../rules/` и `../knowledge/` ниже показаны для основного клона.
-Из worktree разрешай их относительно найденного workspace по процедуре выше.
-
-Факт про ЭТрН, ЭПЛ, титулы или регулирование — в `../knowledge/wiki/etrn/`, не выдумывать.
-Что сознательно не вынесено на лендинг и почему — `../knowledge/content/landing/sources-and-approach.md`,
-читать до правки текстов.
-
-**Движение фактов одностороннее: из базы знаний в сайт.** Ничего приватного —
-стратегии, гипотез, рисков, разбора конкурентов — здесь оказаться не должно.
-Репозитории независимы: коммит сюда не попадает в базу знаний и наоборот. Ссылки вида
-`../knowledge/...` работают в редакторе, но не на GitHub — в тексты сайта их не вставлять.
+Сайт публичный. Перед изменениями сайта откройте `rules/code.md` в найденном
+workspace. До правки текста проверьте `knowledge/content/landing/sources-and-approach.md`
+и источники в `knowledge/wiki/etrn/`. Публикуйте только согласованные факты.
+Стратегия, гипотезы, внутренние решения, доступы и ссылки на приватные документы
+в тексты сайта не попадают. Секреты выкладки хранятся в GitHub Secrets.
 
 ## Что это за репозиторий
 
 Лендинг TrexGo (https://trexgo.ru) — статический сайт из HTML/CSS/JS, без фреймворка и сборки.
-Продукт: личный кабинет для выпуска электронных транспортных накладных (ЭТрН/ЭПЛ) с передачей
+Продукт: личный кабинет для работы с электронными перевозочными документами с передачей
 в ГИС ЭПД через партнёра — Платформу ОФД.
 
 Весь контент — на русском языке.
@@ -50,28 +35,15 @@ If the workspace rules are unavailable, stop before editing and explain why.
 Текущее состояние проекта, адреса, проверки — [knowledge/documentation/site/operations/deployment/index.md](https://github.com/vanss13-ops/trexgo-knowledge-base/blob/main/documentation/site/operations/deployment/index.md).
 Конфигурация хостинга — [knowledge/documentation/site/config-snapshots/mchost.md](https://github.com/vanss13-ops/trexgo-knowledge-base/blob/main/documentation/site/config-snapshots/mchost.md).
 
-## Правила работы
-
-Процесс — ветки, stage, деплой, что решается вдвоём — в правилах workspace.
-Перед изменениями прочитай их по процедуре выше.
-
-Одно правило повторено намеренно, потому что цена ошибки необратима:
-**репозиторий публичный.** Ни паролей, ни ключей, ни токенов в коде. Доступы —
-в GitHub Secrets.
-
 ## Gotchas
 
 - **Правки показывать локально, а не пушить ради проверки.** Сайт статический:
   `python -m http.server 8000` из этой папки → `http://127.0.0.1:8000/`. Stage на
   хостинге — для финальной проверки; приёмка владельца нужна, когда это
-  зафиксировано в плане. Порядок приёмки — `rules/workflow.md`. Что
-  локально не проверяется — [knowledge/documentation/site/operations/deployment/index.md](https://github.com/vanss13-ops/trexgo-knowledge-base/blob/main/documentation/site/operations/deployment/index.md), «Локальный просмотр».
+  зафиксировано в плане. Порядок приёмки — `rules/workflow.md`. Ограничения контуров — [knowledge/documentation/site/operations/deployment/index.md](https://github.com/vanss13-ops/trexgo-knowledge-base/blob/main/documentation/site/operations/deployment/index.md).
 - **Репозиторий — источник правды.** Production-выкладка обновляет файлы репозитория,
   но не удаляет посторонние серверные файлы; stage использует `--delete`.
-  Правки напрямую по FTP затрутся при следующем push. Канон — `../rules/deploy.md`.
-- **Версия Apache неизвестна**, хостер её скрывает. В `.htaccess` писать только синтаксис,
-  работающий и на 2.2, и на 2.4: `RewriteRule ... [F,L]`, не `Require all denied`.
-- **Путь `/.well-known/` не блокировать** — через него Let's Encrypt продлевает сертификат.
+  Правки напрямую по FTP затрутся при следующем push. Канон — `rules/deploy.md` в workspace.
 - **PHP работает как FastCGI** — его настройки через `.htaccess` не меняются, только
   панель или `.user.ini`.
 - **Кодировка базы по умолчанию cp1251.** Таблицы создавать явно в `utf8mb4`,
@@ -82,9 +54,9 @@ If the workspace rules are unavailable, stop before editing and explain why.
   сайте работает по-настоящему.
 - Блок Яндекс.Метрики на stage вырезается из HTML при выкладке (`pull-deploy.sh`) —
   просмотры и тестовые заявки не должны попадать в боевой счётчик. Номер счётчика
-  и список целей — [knowledge/documentation/site/operations/deployment/index.md](https://github.com/vanss13-ops/trexgo-knowledge-base/blob/main/documentation/site/operations/deployment/index.md), «Форма заявки и аналитика».
-- **Ссылки в HTML только относительные** (`privacy.html`, не `/privacy.html`) — иначе
-  со stage они уводят на боевой сайт.
+  и список целей — [knowledge/documentation/site/operations/deployment/index.md](https://github.com/vanss13-ops/trexgo-knowledge-base/blob/main/documentation/site/operations/deployment/index.md).
+- **Ссылки в HTML только относительные** (`privacy.html`, не `/privacy.html`) — сохраняйте
+  переходы внутри проверяемого контура.
 - **`stage.trexgo.ru` — рабочий стенд под Basic Auth**, закрыт от поисковиков
   (`ops/stage-overlay/`). Не добавлять в `sitemap.xml`, не ссылаться с боевых страниц.
 
@@ -100,21 +72,10 @@ If the workspace rules are unavailable, stop before editing and explain why.
 
 ## Структура
 
-Страницы лежат плоско в корне: `index.html`, `waybills.html`, `perevozchiki.html`,
-`gruzootpravitelyam.html`, `gruzopoluchatelyam.html`, `blog.html`, `article-etrn.html`,
-`ai-analytics.html`, `privacy.html`. Картинки — в папках рядом.
-
-Добавление страницы — по `rules/code.md`, раздел «Новая страница»;
-согласование структуры — по `rules/workflow.md`.
-
-Две оси навигации — продуктовая и ролевая («Кому подходит»), устройство раздела,
-общие `role-landing.css` и `role-landing.js` для ролевых лендингов и почему их пока
-нет в `sitemap.xml` — в [knowledge/documentation/site/operations/deployment/index.md](https://github.com/vanss13-ops/trexgo-knowledge-base/blob/main/documentation/site/operations/deployment/index.md).
-
-## Чего не делать
-
-Список — в `../rules/code.md` и `../rules/workflow.md`: фреймворк, зависимости,
-юридические тексты, домен и DNS. Здесь не повторяется.
+Основные страницы лежат в корне, включая `index.html`, `etrn.html` и
+ролевые лендинги. Их общие стили и сценарии — `role-landing.css` и
+`role-landing.js`. Состав индексируемых страниц проверяйте по `sitemap.xml`.
+Презентации описаны в README. У раздела `kontur/` своя папка. Для новой страницы следуйте разделу «Новая страница» в `rules/code.md`.
 
 ## Разработка и проверки
 
@@ -128,7 +89,7 @@ and are verified in the same session. Documentation checks remain advisory.
 
 ## Документация этого репозитория
 
-Follow `../rules/docs.md`. Detailed documentation has one canonical home in the
+Follow `rules/docs.md` in the workspace. Detailed documentation has one canonical home in the
 private knowledge repository:
 https://github.com/vanss13-ops/trexgo-knowledge-base/blob/main/documentation/site/index.md
 
